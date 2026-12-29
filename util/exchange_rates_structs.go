@@ -24,6 +24,9 @@ func (e *ExchangeRateInfo) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(data, &aux); err != nil {
 		return err
 	}
+	if e.Error != "" {
+		return nil
+	}
 	e.Base = currency.MustParseISO(aux.Base)
 	e.Rates = make(map[currency.Unit]float64)
 	for k, v := range aux.Rates {
