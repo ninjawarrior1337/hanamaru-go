@@ -11,7 +11,7 @@ import (
 var ErrIncorrectCurrency = errors.New("one of the currency symbols is incorrect")
 
 func GetExchangeRateInfo(base currency.Unit, symbol currency.Unit) (*ExchangeRateInfo, error) {
-	resp, err := http.Get(fmt.Sprintf("https://api.exchangeratesapi.io/latest?base=%s&symbols=%s", base, symbol))
+	resp, err := http.Get(fmt.Sprintf("https://allratestoday.com/api/compat/exchangeratesapi/latest?base=%s&symbols=%s", base, symbol))
 	if err != nil {
 		return nil, err
 	}
@@ -43,5 +43,10 @@ func ConvertCurrency(fromAmt float64, from string, to string) (float64, error) {
 		return 0, err
 	}
 
-	return fromAmt * exi.Rates[toUnit], nil
+	rate, ok := exi.Rates[toUnit]
+	if !ok {
+		return 0, ErrIncorrectCurrency
+	}
+
+	return fromAmt * rate, nil
 }
